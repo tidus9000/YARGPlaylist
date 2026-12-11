@@ -1,6 +1,6 @@
 # YARGPlaylist – Rock Band Xmas party song requests
 
-A static page where party guests search every Rock Band song and request one. Requests become votes; the "Most requested" chart shows the top 8. No sign-in needed.
+A static page where party guests search every Rock Band song and request one. Suggestions go into a shared, visible pool that whoever plays next can pick from. No sign-in needed.
 
 Live: https://tidus9000.github.io/YARGPlaylist/ (GitHub Pages, repo `tidus9000/YARGPlaylist`, branch `main`)
 
@@ -15,10 +15,11 @@ Live: https://tidus9000.github.io/YARGPlaylist/ (GitHub Pages, repo `tidus9000/Y
 
 ## How it works
 - **Browse:** sort by Most popular (default), Song A–Z, Artist A–Z, Newest, Oldest. "Big hits" chip and the ★ Hit tag = top 10% of the library by popularity. Surprise me picks from the more popular half of the current results.
-- **Request:** the Request button POSTs `song=Title – Artist` (form-encoded, no preflight) to the Apps Script `/exec` URL (`API` const in index.html), which appends a row to the Google Form responses sheet.
-- **Chart:** GETs the same `/exec` URL every 10 s → JSON `[[timestampMs, "Title – Artist"], ...]`; counts by normalized song string. Falls back to the sheet's published CSV (`CSV` const; Google caches it ~5 min).
+- **Suggest:** the Suggest button POSTs `song=Title – Artist` (form-encoded, no preflight) to the Apps Script `/exec` URL (`API` const in index.html), which appends a row to the Google Form responses sheet. No voting.
+- **Suggestions pool:** GETs the same `/exec` URL every 10 s → JSON `[[timestampMs, "Title – Artist"], ...]`. Shows every suggested song once (deduped by normalized string), newest first, with "x min ago"; suggesting a song again moves it back to the top. Songs already in the pool show a disabled "In the pool ✓" button. Falls back to the sheet's published CSV (`CSV` const; Google caches it ~5 min).
 - **Google Form** (backup input, same sheet): `FORM` const, prefill field `entry.766380500`.
-- Host clears played songs by deleting their rows in the responses sheet.
+- **Remove:** each suggestion has a ✕ button that POSTs `action=remove&song=...`; `doPost` deletes every row whose song normalizes to the same string. Anyone with the page can remove (no auth). The page hides the song immediately and keeps it hidden for 20 s so a refresh doesn't flash it back. Deleting rows in the sheet by hand also works.
+- Suggestions never expire on their own.
 
 ## Known gaps in the library
 - Rock Band VR on-disc songs missing (no source found).

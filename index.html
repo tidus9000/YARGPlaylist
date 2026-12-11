@@ -27,7 +27,7 @@ input,select{font:16px "Work Sans",sans-serif;background:var(--deep);color:var(-
 .t b{font-weight:700;font-size:17px}
 .t div{color:var(--mute);font-size:14px}
 .tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;margin-right:6px;background:#23574a;color:var(--ink);white-space:nowrap}
-.tag.Custom{background:#6b4fa0}.tag.Beatles{background:#2f5f8f}.tag.RBN{background:#3a4a44}.tag.xmas{background:var(--red)}.tag.hot{background:var(--gold);color:#2b1d00}
+.tag.RBN{background:#3a4a44}.tag.xmas{background:var(--red)}.tag.hot{background:var(--gold);color:#2b1d00}
 .sortby{margin-left:auto}
 .btn{display:inline-grid;place-items:center;min-height:42px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font:600 14px "Work Sans",sans-serif;padding:0 14px;white-space:nowrap;text-decoration:none}
 .btn.req:disabled{opacity:.75;cursor:default}
@@ -39,24 +39,23 @@ input,select{font:16px "Work Sans",sans-serif;background:var(--deep);color:var(-
 .chart{background:#1a0d10;border-radius:14px;padding:18px 20px;position:relative}
 .chart h2{font:400 26px/1.1 Anton,Impact,sans-serif;margin:0 0 4px}
 .chart .upd{color:var(--mute);font-size:13px;margin:0 0 10px}
-.hits{list-style:none;margin:0;padding:0}
-.hit{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #3a2226}
+.hits{list-style:none;margin:0;padding:0;max-height:min(420px,60vh);overflow-y:auto}
+.rm{background:transparent;border:1px solid #5a3036;color:var(--mute);border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:14px;line-height:1}
+.rm:hover{border-color:var(--red);color:var(--ink);background:var(--red)}
+.hit{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #3a2226}
 .hit:last-child{border-bottom:0}
-.hit .n{font:400 20px Anton,Impact,sans-serif;color:var(--gold)}
 .hit b{display:block;font-weight:700;line-height:1.25}
 .hit small{color:#f5d9c8;font-size:13px}
-.hit .c{font-weight:700;white-space:nowrap}
-.hit .bar{height:4px;background:var(--red);border-radius:2px;margin-top:4px}
-.hit:first-child b{font-size:19px}
+.hit .ago{color:var(--mute);font-size:13px;white-space:nowrap}
 @media(max-width:760px){.top3{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 <header class="band top"><div class="wrap">
   <h1>Rock Band <span>Xmas</span> setlist</h1>
-  <p class="sub" style="margin-bottom:6px">Every song in Rock Band, plus the host's Christmas customs. Find one you want to play and request it.</p>
+  <p class="sub" style="margin-bottom:6px">Every song in Rock Band, plus the host's Christmas customs. Find one you'd like to hear and suggest it.</p>
   <div class="top3"><div>
-  <ul class="steps"><li>Search a song or artist</li><li>Tap Request</li><li>Watch it climb the chart</li></ul>
+  <ul class="steps"><li>Search a song or artist</li><li>Tap Suggest</li><li>It joins the pool for whoever plays next</li></ul>
   </div>
-  <section class="chart" aria-live="polite"><h2>Most requested</h2><p class="upd" id="upd">Loading requests…</p><ol class="hits" id="hits"></ol></section>
+  <section class="chart" aria-live="polite"><h2>Suggestions</h2><p class="upd" id="upd">Loading suggestions…</p><ol class="hits" id="hits"></ol></section>
   </div>
 </div></header>
 <main class="band"><div class="wrap">
@@ -68,8 +67,6 @@ input,select{font:16px "Work Sans",sans-serif;background:var(--deep);color:var(-
     <button class="chip" data-f="all" aria-pressed="true">Everything</button>
     <button class="chip" data-f="hot" aria-pressed="false">Big hits</button>
     <button class="chip" data-f="xmas" aria-pressed="false">Christmas</button>
-    <button class="chip" data-f="Custom" aria-pressed="false">Host's customs</button>
-    <button class="chip" data-f="Beatles" aria-pressed="false">Beatles</button>
     <select id="dec" aria-label="Decade"><option value="">Any decade</option></select>
     <select id="gen" aria-label="Genre"><option value="">Any genre</option></select>
     <select id="sort" class="sortby" aria-label="Sort by"><option value="pop">Sort: Most popular</option><option value="t">Sort: Song A–Z</option><option value="a">Sort: Artist A–Z</option><option value="new">Sort: Newest</option><option value="old">Sort: Oldest</option></select>
@@ -77,7 +74,7 @@ input,select{font:16px "Work Sans",sans-serif;background:var(--deep);color:var(-
   <p class="count" id="count"></p>
   <ul class="list" id="lib"></ul>
   <button class="btn more" id="more" hidden>Show more</button>
-  <p class="note">Every request counts as a vote; the most-requested songs get played first. Beatles songs play in The Beatles: Rock Band only. Popularity is based on Deezer play counts.</p>
+  <p class="note">Suggestions go into a shared pool; whoever's up next can pick anything from it. Beatles songs play in The Beatles: Rock Band only. Popularity is based on Deezer play counts.</p>
 </div></main>
 <script>
 {
@@ -92,7 +89,7 @@ const lib=SONGS.map(([t,a,y,g,s,p])=>({t,a,y,g:g||'',s,p:p||0,d:y?Math.floor(y/1
 // "Big hit" = top 10% of the library by popularity (Deezer rank, 0..1000)
 const HOT=lib.map(s=>s.p).sort((a,b)=>b-a)[Math.floor(lib.length*.1)]??0;
 lib.forEach(s=>s.h=s.p>0&&s.p>=HOT);
-let filter='all',q='',dec='',gen='',sort='pop',limit=40;
+let filter='all',q='',dec='',gen='',sort='pop',limit=40,pool=new Set();
 // A–Z keys ignore leading punctuation and "The " so "!I!" and "The Who" sort where people expect.
 const az=s=>s.replace(/^[^\p{L}\p{N}]+/u,'').replace(/^the\s+/i,'');
 lib.forEach(s=>{s.zt=az(s.t);s.za=az(s.a)});
@@ -114,7 +111,8 @@ function results(){
 function render(){
   const r=results();
   $('#count').textContent=`${r.length.toLocaleString()} song${r.length===1?'':'s'}${q||filter!=='all'||dec||gen?' match':' in the library'}`;
-  $('#lib').innerHTML=r.slice(0,limit).map(s=>`<li class="row"><div class="t"><b>${esc(s.t)}</b><div>${s.h?'<span class="tag hot">★ Hit</span>':''}${s.x?'<span class="tag xmas">Christmas</span>':''}<span class="tag ${esc(s.s)}">${esc(s.s)}</span>${esc(s.a)}${s.y?' · '+s.y:''}</div></div><button class="btn req" type="button" data-song="${esc(s.t+' – '+s.a)}">Request</button></li>`).join('');
+  $('#lib').innerHTML=r.slice(0,limit).map(s=>`<li class="row"><div class="t"><b>${esc(s.t)}</b><div>${s.h?'<span class="tag hot">★ Hit</span>':''}${s.x?'<span class="tag xmas">Christmas</span>':''}${s.s==='Custom'||s.s==='Beatles'?'':`<span class="tag ${esc(s.s)}">${esc(s.s)}</span>`}${esc(s.a)}${s.y?' · '+s.y:''}</div></div><button class="btn req" type="button" data-song="${esc(s.t+' – '+s.a)}">Suggest</button></li>`).join('');
+  markPool();
   $('#more').hidden=r.length<=limit;
 }
 $('#dec').innerHTML+=[...new Set(lib.map(s=>s.d).filter(Boolean))].sort().map(d=>`<option>${esc(d)}</option>`).join('');
@@ -132,29 +130,58 @@ $('#rand').addEventListener('click',()=>{
 
 const API='https://script.google.com/macros/s/AKfycbxhJCChXehX-L9aHmFXwg2I_xI9LAsECT3Tf3lkXMDpV_RtysZHYbShol9X-GZeaeEj/exec';
 const CSV='https://docs.google.com/spreadsheets/d/e/2PACX-1vTu4pTk_rp-fG2ihZMPWM5pmbx-8_wPqoFcujHST7xnPmU2QYKbMltx4w4ZabAuWegnU_wve-iv14LG/pub?gid=1761944699&single=true&output=csv';
+// Songs just removed, key -> time until which to keep hiding them, so a refresh that
+// races the sheet deletion doesn't flash them back into the list.
+const removing=new Map();
 function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'&&t[i+1]=='"'){f+='"';i++}else if(c=='"')q=false;else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;r.push(f);rows.push(r);r=[];f=''}else f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows}
 async function tally(){
   try{
     let rows;
     try{const r=await fetch(API+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;rows=(await r.json()).filter(x=>x&&x[1])}
     catch(e){const r=await fetch(CSV+'&t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;rows=parseCSV(await r.text()).slice(1).filter(x=>(x[1]||'').trim())}
-    rows=rows.map(x=>[x[0],String(x[1])]);
-    const m=new Map();
-    for(const r of rows){const s=r[1].trim(),k=norm(s);const e=m.get(k)||{s,n:0};e.n++;m.set(k,e)}
-    const top=[...m.values()].sort((a,b)=>b.n-a.n).slice(0,8),max=top[0]?.n||1;
-    $('#hits').innerHTML=top.map((e,i)=>{const [t,a]=e.s.split(' – ');return `<li class="hit"><span class="n">${i+1}</span><div><b>${esc(t)}</b>${a?`<small>${esc(a)}</small>`:''}<div class="bar" style="width:${Math.round(e.n/max*100)}%"></div></div><span class="c">${e.n} vote${e.n===1?'':'s'}</span></li>`}).join('');
-    $('#upd').textContent=rows.length?`${rows.length} request${rows.length===1?'':'s'} so far · updates every 10 seconds`:'No requests yet. Be the first!';
-  }catch(e){$('#upd').textContent='Couldn’t load the requests right now. Retrying…'}
+    // Sheet rows are in the order they were added. Each song appears once; a repeat suggestion moves it back to the top.
+    // Only the API gives reliable timestamps (ms); the CSV fallback's dates are in the sheet's locale, so "ago" is left blank for those.
+    const m=new Map(),now=Date.now();
+    rows.forEach(x=>{const s=String(x[1]).trim(),k=norm(s),ts=typeof x[0]==='number'?x[0]:NaN;if(removing.get(k)>now)return;m.delete(k);m.set(k,{s,ts})});
+    pool=new Set(m.keys());
+    const list=[...m.values()].reverse();
+    $('#hits').innerHTML=list.map(e=>{const [t,a]=e.s.split(' – ');return `<li class="hit"><div><b>${esc(t)}</b>${a?`<small>${esc(a)}</small>`:''}</div><span class="ago">${ago(e.ts)}</span><button class="rm" type="button" data-remove="${esc(e.s)}" aria-label="Remove ${esc(t)} from suggestions" title="Remove">✕</button></li>`}).join('');
+    $('#upd').textContent=list.length?`${list.length} song${list.length===1?'':'s'} in the pool · newest first · updates every 10 seconds`:'Nothing suggested yet. Pick something below!';
+    markPool();
+  }catch(e){$('#upd').textContent='Couldn’t load the suggestions right now. Retrying…'}
+}
+function ago(ts){
+  if(!Number.isFinite(ts))return '';
+  const m=Math.round((Date.now()-ts)/60000);
+  return m<1?'just now':m<60?`${m} min ago`:`${Math.floor(m/60)} h ago`;
+}
+// Songs already in the pool show "In the pool" instead of a Suggest button.
+function markPool(){
+  document.querySelectorAll('button[data-song]').forEach(b=>{
+    if(b.dataset.busy)return;
+    const inPool=pool.has(norm(b.dataset.song));
+    b.disabled=inPool;b.textContent=inPool?'In the pool ✓':'Suggest';
+  });
 }
 tally();setInterval(tally,10000);
 document.addEventListener('click',async e=>{
+  const rm=e.target.closest('button[data-remove]');if(!rm)return;
+  const song=rm.dataset.remove,k=norm(song);
+  removing.set(k,Date.now()+20000);pool.delete(k);
+  const li=rm.closest('li');li.remove();markPool();
+  const n=$('#hits').children.length;
+  $('#upd').textContent=n?`${n} song${n===1?'':'s'} in the pool · newest first · updates every 10 seconds`:'Nothing suggested yet. Pick something below!';
+  await fetch(API,{method:'POST',body:new URLSearchParams({action:'remove',song})}).catch(()=>{});
+  setTimeout(tally,1500);
+});
+document.addEventListener('click',async e=>{
   const b=e.target.closest('button[data-song]');if(!b||b.disabled)return;
-  const song=b.dataset.song;b.disabled=true;b.textContent='Sending…';
+  const song=b.dataset.song;removing.delete(norm(song));b.disabled=true;b.dataset.busy=1;b.textContent='Sending…';
   try{
     await fetch(API,{method:'POST',body:new URLSearchParams({song})}).catch(()=>{});
-    b.textContent='Requested ✓';setTimeout(tally,1500);
-  }catch(err){window.open(FORM+encodeURIComponent(song),'_blank','noopener');b.textContent='Request'}
-  setTimeout(()=>{b.disabled=false;b.textContent='Request'},4000);
+    b.textContent='Suggested ✓';pool.add(norm(song));setTimeout(tally,1500);
+  }catch(err){window.open(FORM+encodeURIComponent(song),'_blank','noopener');b.textContent='Suggest'}
+  setTimeout(()=>{delete b.dataset.busy;markPool()},4000);
 });
 render();
 }
